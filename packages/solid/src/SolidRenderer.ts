@@ -19,6 +19,11 @@ export interface SolidRendererResult {
   readonly removeSolidRenderer: (renderer: SolidRenderer<unknown>) => void
 }
 
+interface RendererListProps {
+  each: SolidRenderer<unknown>[]
+  children: (renderer: SolidRenderer<unknown>) => JSX.Element
+}
+
 /**
  * @internal
  */
@@ -42,7 +47,7 @@ export function useSolidRenderer(): SolidRendererResult {
   }
 
   const render = (): JSX.Element => {
-    return createComponent(For, {
+    return createComponent<RendererListProps>(For, {
       get each() {
         return renderers()
       },
