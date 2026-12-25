@@ -15,8 +15,10 @@
     "ex": "pnpm --filter=e2e start",
     "test": "pnpm run build && pnpm --filter=e2e test",
     "test:install": "pnpm --filter=e2e test:install",
-    "changeset": "changeset",
-    "ci:version": "changeset version && pnpm install --lockfile-only",
+    "change": "changeset",
+    "ci:version": "changeset version && pnpm install --no-frozen-lockfile",
+    "ci:publish": "changeset publish",
+    "ci:publish:snapshot": "pkg-pr-new publish --pnpm './packages/*'",
     "lint": "pnpm run lint:eslint && pnpm run lint:prettier && pnpm run lint:knip",
     "lint:eslint": "eslint --max-warnings 0",
     "lint:prettier": "prettier --check .",
@@ -25,7 +27,6 @@
     "fix:eslint": "eslint --max-warnings 0 --fix",
     "fix:prettier": "prettier --write .",
     "fix:ts": "monorepo-typescript-references fix",
-    "release": "changeset publish",
     "prepare": "husky"
   },
   "devDependencies": {
