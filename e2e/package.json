@@ -17,7 +17,7 @@
   "devDependencies": {
     "@astrojs/preact": "^6.1.6",
     "@astrojs/react": "^7.1.9",
-    "@astrojs/solid-js": "^7.1.6",
+    "@astrojs/solid-js": "^8.0.1",
     "@astrojs/svelte": "^9.1.6",
     "@astrojs/vue": "^7.1.6",
     "@lit/context": "^1.1.6",
