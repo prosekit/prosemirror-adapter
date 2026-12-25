@@ -16,6 +16,7 @@
     "test": "pnpm run build && pnpm --filter=e2e test",
     "test:install": "pnpm --filter=e2e test:install",
     "changeset": "changeset",
+    "ci:version": "changeset version && pnpm install --lockfile-only",
     "lint": "pnpm run lint:eslint && pnpm run lint:prettier && pnpm run lint:knip",
     "lint:eslint": "eslint --max-warnings 0",
     "lint:prettier": "prettier --check .",

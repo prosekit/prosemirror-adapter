@@ -2,7 +2,7 @@
 
 A simple example for [`@prosemirror-adapter/svelte`](../../packages/svelte/).
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/Saul-Mirone/prosemirror-adapter/tree/main/examples/vue)
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/prosekit/prosemirror-adapter/tree/main/examples/svelte)
 
 ## Getting Started
 
