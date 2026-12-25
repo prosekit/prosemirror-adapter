@@ -1,5 +1,11 @@
 # @prosemirror-adapter/solid
 
+## 0.6.0
+
+### Minor Changes
+
+- 9c70c8f: Support Solid 2. This version requires `solid-js@2` and `@solidjs/web@2`. For Solid 1, stay on `@prosemirror-adapter/solid@0.5`.
+
 ## 0.5.5
 
 ### Patch Changes
