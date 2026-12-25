@@ -2,7 +2,7 @@
   "name": "@prosemirror-adapter/monorepo",
   "type": "commonjs",
   "private": true,
-  "packageManager": "pnpm@11.28.10",
+  "packageManager": "pnpm@11.29.1",
   "description": "Monorepo for ProseMirror Adapter",
   "license": "MIT",
   "engines": {
@@ -29,18 +29,18 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
-    "@ocavue/eslint-config": "^4.26.0",
+    "@changesets/cli": "^3.2.0",
+    "@ocavue/eslint-config": "^4.27.1",
     "@ocavue/tsconfig": "^0.7.1",
     "@types/node": "^24.12.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.17.0",
     "git-cz": "^4.9.0",
     "husky": "^9.1.7",
-    "knip": "^6.44.1",
-    "lint-staged": "^17.6.2",
+    "knip": "^6.58.0",
+    "lint-staged": "^17.7.1",
     "monorepo-typescript-references": "^1.1.2",
-    "pkg-pr-new": "^0.0.93",
-    "prettier": "^3.10.1",
+    "pkg-pr-new": "^0.0.96",
+    "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
     "typescript": "~6.0.3"
   }

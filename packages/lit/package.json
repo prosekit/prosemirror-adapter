@@ -25,9 +25,9 @@
   },
   "dependencies": {
     "@prosemirror-adapter/core": "workspace:*",
-    "prosemirror-model": "^1.25.13",
+    "prosemirror-model": "^1.26.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.0"
+    "prosemirror-view": "^1.45.0"
   },
   "peerDependencies": {
     "@lit/context": "^1.0.0",
@@ -44,7 +44,7 @@
   "devDependencies": {
     "@lit/context": "^1.1.6",
     "lit": "^3.3.3",
-    "tsdown": "^0.23.4",
+    "tsdown": "^0.23.12",
     "vite": "^8.3.8"
   },
   "publishConfig": {
