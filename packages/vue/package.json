@@ -25,9 +25,9 @@
   },
   "dependencies": {
     "@prosemirror-adapter/core": "workspace:*",
-    "prosemirror-model": "^1.25.13",
+    "prosemirror-model": "^1.26.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.0"
+    "prosemirror-view": "^1.45.0"
   },
   "peerDependencies": {
     "vue": "^3.0.0"
@@ -38,8 +38,8 @@
     }
   },
   "devDependencies": {
-    "tsdown": "^0.23.4",
-    "vue": "^3.5.44"
+    "tsdown": "^0.23.12",
+    "vue": "^3.5.48"
   },
   "publishConfig": {
     "types": "./dist/index.d.ts",

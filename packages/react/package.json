@@ -25,9 +25,9 @@
   },
   "dependencies": {
     "@prosemirror-adapter/core": "workspace:*",
-    "prosemirror-model": "^1.25.13",
+    "prosemirror-model": "^1.26.0",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.0"
+    "prosemirror-view": "^1.45.0"
   },
   "peerDependencies": {
     "react": "*",
@@ -42,11 +42,11 @@
     }
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tsdown": "^0.23.4"
+    "tsdown": "^0.23.12"
   },
   "publishConfig": {
     "types": "./dist/index.d.ts",
