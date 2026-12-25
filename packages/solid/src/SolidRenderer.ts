@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web'
-import { createSignal, flush, getOwner, mapArray, type Accessor } from 'solid-js'
+import { createComponent, createSignal, flush, For, getOwner } from 'solid-js'
 
 /**
  * @internal
@@ -14,9 +14,14 @@ export interface SolidRenderer<Context> {
  * @internal
  */
 export interface SolidRendererResult {
-  readonly render: () => Accessor<JSX.Element[]>
+  readonly render: () => JSX.Element
   readonly renderSolidRenderer: (renderer: SolidRenderer<unknown>) => void
   readonly removeSolidRenderer: (renderer: SolidRenderer<unknown>) => void
+}
+
+interface RendererListProps {
+  each: SolidRenderer<unknown>[]
+  children: (renderer: SolidRenderer<unknown>) => JSX.Element
 }
 
 /**
@@ -41,7 +46,14 @@ export function useSolidRenderer(): SolidRendererResult {
     setRenderers((prev) => prev.filter((item) => item !== renderer))
   }
 
-  const render = () => mapArray(renderers, (renderer) => renderer.render())
+  const render = (): JSX.Element => {
+    return createComponent<RendererListProps>(For, {
+      get each() {
+        return renderers()
+      },
+      children: (renderer) => renderer.render(),
+    })
+  }
 
   return { render, renderSolidRenderer, removeSolidRenderer }
 }
