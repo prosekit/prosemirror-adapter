@@ -21,7 +21,8 @@ jobs:
       - name: Create versions or publish to npm registry
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          publish-script: pnpm release
+          version-script: pnpm run ci:version
+          publish-script: pnpm run ci:publish
           commit-message: 'ci(changeset): release prosemirror-adapter'
           pr-title: 'ci(changeset): release prosemirror-adapter'
         env:
