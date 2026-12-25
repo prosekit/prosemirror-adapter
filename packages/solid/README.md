@@ -1,6 +1,6 @@
 # @prosemirror-adapter/solid
 
-[Solid](https://docs.solidjs.com/) adapter for [ProseMirror](https://prosemirror.net/).
+[Solid](https://docs.solidjs.com/) v2 adapter for [ProseMirror](https://prosemirror.net/).
 
 ## Example
 
