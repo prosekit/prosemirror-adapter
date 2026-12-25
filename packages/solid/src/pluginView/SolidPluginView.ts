@@ -1,11 +1,9 @@
 import type { CorePluginViewSpec } from '@prosemirror-adapter/core'
 import { CorePluginView } from '@prosemirror-adapter/core'
-import type { JSX, Setter } from 'solid-js'
-import { createSignal } from 'solid-js'
-import { Dynamic, Portal } from 'solid-js/web'
+import { createSignal, type Setter } from 'solid-js'
 
 import type { SolidRenderer } from '../SolidRenderer'
-import { hidePortalDiv } from '../utils/hidePortalDiv'
+import { renderPortal } from '../utils/renderPortal'
 
 import type { PluginViewContext, PluginViewContextProps } from './pluginViewContext'
 import { pluginViewContext } from './pluginViewContext'
@@ -21,10 +19,13 @@ export class SolidPluginView
 
   constructor(spec: CorePluginViewSpec<SolidPluginViewComponent>) {
     super(spec)
-    const [context, setContext] = createSignal<PluginViewContextProps>({
-      view: this.view,
-      prevState: this.prevState,
-    })
+    const [context, setContext] = createSignal<PluginViewContextProps>(
+      {
+        view: this.view,
+        prevState: this.prevState,
+      },
+      { ownedWrite: true },
+    )
     this.context = context
     this.setContext = setContext
   }
@@ -36,15 +37,7 @@ export class SolidPluginView
     }))
   }
 
-  render = (): JSX.Element => {
-    const UserComponent = this.component
-
-    return (
-      <Portal mount={this.root} ref={(el) => hidePortalDiv(el)}>
-        <pluginViewContext.Provider value={this.context}>
-          <Dynamic component={UserComponent} />
-        </pluginViewContext.Provider>
-      </Portal>
-    )
+  render = () => {
+    return renderPortal(this.root, pluginViewContext, this.context, this.component)
   }
 }

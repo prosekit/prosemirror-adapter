@@ -1,7 +1,7 @@
 import type { CoreNodeViewSpec, CoreNodeViewUserOptions } from '@prosemirror-adapter/core'
 import type { NodeViewConstructor } from 'prosemirror-view'
 
-import type { SolidRendererResult } from '../SolidRenderer'
+import { flushUpdates, type SolidRendererResult } from '../SolidRenderer'
 
 import type { AbstractSolidNodeView } from './SolidNodeView'
 import { SolidNodeView } from './SolidNodeView'
@@ -21,14 +21,17 @@ export function buildSolidNodeViewCreator<ComponentType>(
         onUpdate() {
           userOptions.onUpdate?.()
           nodeView.updateContext()
+          flushUpdates()
         },
         selectNode() {
           userOptions.selectNode?.()
           nodeView.updateContext()
+          flushUpdates()
         },
         deselectNode() {
           userOptions.deselectNode?.()
           nodeView.updateContext()
+          flushUpdates()
         },
         destroy() {
           userOptions.destroy?.()
@@ -44,7 +47,7 @@ export function buildSolidNodeViewCreator<ComponentType>(
         options: patchedUserOptions,
       }
       const nodeView = new SolidNodeViewClass(spec)
-      renderSolidRenderer(nodeView, false)
+      renderSolidRenderer(nodeView)
       return nodeView
     }
   }

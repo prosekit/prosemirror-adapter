@@ -3,7 +3,7 @@
 import './index.css'
 
 import { ProsemirrorAdapterProvider } from '@prosemirror-adapter/solid'
-import { render } from 'solid-js/web'
+import { render } from '@solidjs/web'
 
 import { Editor } from './components/Editor'
 

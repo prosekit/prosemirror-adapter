@@ -1,11 +1,10 @@
-import type { Accessor, JSX } from 'solid-js'
-import { createMemo, createSignal, getOwner, onCleanup, runWithOwner } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { createComponent, createSignal, flush, For, getOwner } from 'solid-js'
 
 /**
  * @internal
  */
 export interface SolidRenderer<Context> {
-  key: string
   context: Context
   render: () => JSX.Element
   updateContext: () => void
@@ -15,67 +14,46 @@ export interface SolidRenderer<Context> {
  * @internal
  */
 export interface SolidRendererResult {
-  readonly render: Accessor<JSX.Element[]>
-  readonly renderSolidRenderer: (nodeView: SolidRenderer<unknown>, update?: boolean) => void
-  readonly removeSolidRenderer: (nodeView: SolidRenderer<unknown>) => void
+  readonly render: () => JSX.Element
+  readonly renderSolidRenderer: (renderer: SolidRenderer<unknown>) => void
+  readonly removeSolidRenderer: (renderer: SolidRenderer<unknown>) => void
 }
 
-type PortalState = [keys: string[], nodes: JSX.Element[]]
-
-function updateRenderer(state: PortalState, renderer: SolidRenderer<unknown>): PortalState {
-  const [keys, nodes] = state
-  const newKey = renderer.key
-  const newNode = renderer.render()
-
-  const index = keys.indexOf(newKey)
-  if (index === -1) {
-    return [
-      [...keys, newKey],
-      [...nodes, newNode],
-    ]
-  } else {
-    const newNodes = [...nodes]
-    newNodes[index] = newNode
-    return [keys, newNodes]
-  }
+interface RendererListProps {
+  each: SolidRenderer<unknown>[]
+  children: (renderer: SolidRenderer<unknown>) => JSX.Element
 }
 
-function removeRenderer(state: PortalState, renderer: SolidRenderer<unknown>): PortalState {
-  const [keys, nodes] = state
-  const index = keys.indexOf(renderer.key)
-  if (index === -1) return state
-  const newKeys = [...keys]
-  const newNodes = [...nodes]
-  newKeys.splice(index, 1)
-  newNodes.splice(index, 1)
-  return [newKeys, newNodes]
+/**
+ * @internal
+ */
+export function flushUpdates(): void {
+  if (getOwner() === null) flush()
 }
 
 /**
  * @internal
  */
 export function useSolidRenderer(): SolidRendererResult {
-  const [portalState, setPortalState] = createSignal<PortalState>([[], []])
-  const owner = getOwner()
+  const [renderers, setRenderers] = createSignal<SolidRenderer<unknown>[]>([], { ownedWrite: true })
 
-  const renderSolidRenderer = (nodeView: SolidRenderer<unknown>, update = true) => {
-    if (update) nodeView.updateContext()
-    setPortalState((prev) => runWithOwner(owner, () => updateRenderer(prev, nodeView))!)
+  const renderSolidRenderer = (renderer: SolidRenderer<unknown>) => {
+    setRenderers((prev) => (prev.includes(renderer) ? prev : [...prev, renderer]))
+    flushUpdates()
   }
 
-  const removeSolidRenderer = (nodeView: SolidRenderer<unknown>) => {
-    setPortalState((prev) => removeRenderer(prev, nodeView))
+  const removeSolidRenderer = (renderer: SolidRenderer<unknown>) => {
+    setRenderers((prev) => prev.filter((item) => item !== renderer))
   }
 
-  onCleanup(() => {
-    setPortalState([[], []])
-  })
+  const render = () => {
+    return createComponent<RendererListProps>(For, {
+      get each() {
+        return renderers()
+      },
+      children: (renderer) => renderer.render(),
+    })
+  }
 
-  const render = createMemo(() => portalState()[1])
-
-  return {
-    render,
-    renderSolidRenderer,
-    removeSolidRenderer,
-  } as const
+  return { render, renderSolidRenderer, removeSolidRenderer }
 }

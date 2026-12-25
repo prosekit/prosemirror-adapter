@@ -1,6 +1,6 @@
 # @prosemirror-adapter/solid
 
-[Solid](https://docs.solidjs.com/) adapter for [ProseMirror](https://prosemirror.net/).
+[Solid](https://docs.solidjs.com/) v2 adapter for [ProseMirror](https://prosemirror.net/).
 
 ## Example
 
@@ -47,8 +47,14 @@ In this section we will implement a node view for paragraph node.
 import { useNodeViewContext } from '@prosemirror-adapter/solid'
 
 function Paragraph() {
-  const { contentRef, selected } = useNodeViewContext()
-  return <div style={{ outline: selected ? 'blue solid 1px' : 'none' }} role="presentation" ref={contentRef} />
+  const context = useNodeViewContext()
+  return (
+    <div
+      style={{ outline: context().selected ? 'blue solid 1px' : 'none' }}
+      role="presentation"
+      ref={context().contentRef}
+    />
+  )
 }
 ```
 
@@ -78,7 +84,7 @@ export const YourAwesomeEditor: Component = () => {
     )
   }
 
-  return <div className="editor" ref={editorRef} />
+  return <div class="editor" ref={editorRef} />
 }
 ```
 
@@ -100,7 +106,7 @@ In this section we will implement a mark view for links that changes color perio
 
 ```tsx
 import { useMarkViewContext } from '@prosemirror-adapter/solid'
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js'
+import { createMemo, createSignal, onSettled } from 'solid-js'
 
 const colors = [
   '#f06292',
@@ -131,11 +137,11 @@ export function Link() {
   const href = createMemo(() => context().mark.attrs.href as string)
   const title = createMemo(() => context().mark.attrs.title as string | null)
 
-  createEffect(() => {
+  onSettled(() => {
     const interval = setInterval(() => {
       setColor(pickRandomColor())
     }, 1000)
-    return onCleanup(() => clearInterval(interval))
+    return () => clearInterval(interval)
   })
 
   return (
@@ -160,7 +166,7 @@ export function Editor() {
   const markViewFactory = useMarkViewFactory()
 
   const editorRef = (element: HTMLElement) => {
-    if (!element || element.firstChild) return
+    if (element.firstChild) return
 
     const editorView = new EditorView(element, {
       state: EditorState.create({
@@ -224,13 +230,13 @@ import { usePluginViewFactory } from '@prosemirror-adapter/solid'
 import type { Component } from 'solid-js'
 import { Plugin } from 'prosemirror-state'
 
-import { Paragraph } from './Paragraph'
+import { Size } from './Size'
 
 export const YourAwesomeEditor: Component = () => {
   const pluginViewFactory = usePluginViewFactory()
 
   const editorRef = (element: HTMLDivElement) => {
-    if (!element || element.firstChild) return
+    if (element.firstChild) return
 
     const editorView = new EditorView(element, {
       state: EditorState.create({
@@ -246,7 +252,7 @@ export const YourAwesomeEditor: Component = () => {
     })
   }
 
-  return <div className="editor" ref={editorRef} />
+  return <div class="editor" ref={editorRef} />
 }
 ```
 
@@ -291,43 +297,40 @@ import { Hashes } from './Hashes'
 export const YourAwesomeEditor: Component = () => {
   const widgetViewFactory = useWidgetViewFactory()
 
-  const editorRef = useCallback(
-    (element: HTMLDivElement) => {
-      if (!element || element.firstChild) return
+  const editorRef = (element: HTMLDivElement) => {
+    if (element.firstChild) return
 
-      const getHashWidget = widgetViewFactory({
-        as: 'i',
-        component: Hashes,
-      })
+    const getHashWidget = widgetViewFactory({
+      as: 'i',
+      component: Hashes,
+    })
 
-      const editorView = new EditorView(element, {
-        state: EditorState.create({
-          schema: YourProsemirrorSchema,
-          plugins: [
-            new Plugin({
-              props: {
-                decorations(state) {
-                  const { $from } = state.selection
-                  const node = $from.node()
-                  if (node.type.name !== 'heading') return DecorationSet.empty
+    const editorView = new EditorView(element, {
+      state: EditorState.create({
+        schema: YourProsemirrorSchema,
+        plugins: [
+          new Plugin({
+            props: {
+              decorations(state) {
+                const { $from } = state.selection
+                const node = $from.node()
+                if (node.type.name !== 'heading') return DecorationSet.empty
 
-                  const widget = getHashWidget($from.before() + 1, {
-                    side: -1,
-                    level: node.attrs.level,
-                  })
+                const widget = getHashWidget($from.before() + 1, {
+                  side: -1,
+                  level: node.attrs.level,
+                })
 
-                  return DecorationSet.create(state.doc, [widget])
-                },
+                return DecorationSet.create(state.doc, [widget])
               },
-            }),
-          ],
-        }),
-      })
-    },
-    [widgetViewFactory],
-  )
+            },
+          }),
+        ],
+      }),
+    })
+  }
 
-  return <div className="editor" ref={editorRef} />
+  return <div class="editor" ref={editorRef} />
 }
 ```
 
@@ -352,7 +355,7 @@ type DOMSpec = string | HTMLElement | ((node: Node) => HTMLElement)
 
 interface NodeViewFactoryOptions {
   // Component
-  component: SolidComponent
+  component: ValidComponent
 
   // The DOM element to use as the root node of the node view.
   as?: DOMSpec
@@ -373,10 +376,10 @@ interface NodeViewFactoryOptions {
 }
 ```
 
-#### useNodeViewContext: () => NodeViewContext
+#### useNodeViewContext: () => Accessor<NodeViewContextProps>
 
 ```ts
-interface NodeViewContext {
+interface NodeViewContextProps {
   // The DOM element that contains the content of the node.
   contentRef: NodeViewContentRef
 
@@ -390,16 +393,16 @@ interface NodeViewContext {
   setAttrs: (attrs: Attrs) => void
 
   // The prosemirror node for current node.
-  node: ShallowRef<Node>
+  node: Node
 
   // The prosemirror decorations for current node.
-  decorations: ShallowRef<readonly Decoration[]>
+  decorations: readonly Decoration[]
 
   // The prosemirror inner decorations for current node.
-  innerDecorations: ShallowRef<DecorationSource>
+  innerDecorations: DecorationSource
 
   // Whether the node is selected.
-  selected: ShallowRef<boolean>
+  selected: boolean
 }
 ```
 
@@ -420,7 +423,7 @@ type MarkViewDOMSpec = string | HTMLElement | ((mark: Mark) => HTMLElement)
 
 interface MarkViewFactoryOptions {
   // Component
-  component: Component<any>
+  component: ValidComponent
 
   // The DOM element to use as the root node of the mark view
   as?: MarkViewDOMSpec
@@ -433,21 +436,18 @@ interface MarkViewFactoryOptions {
 }
 ```
 
-#### useMarkViewContext: () => MarkViewContext
+#### useMarkViewContext: () => Accessor<MarkViewContextProps>
 
 ```ts
-interface MarkViewContext {
+interface MarkViewContextProps {
   // The DOM element that contains the content of the mark
-  contentRef: (element: HTMLElement) => void
+  contentRef: (element: HTMLElement | null) => void
 
   // The prosemirror editor view
   view: EditorView
 
   // The prosemirror mark for current mark view
   mark: Mark
-
-  // Whether the mark is inline
-  inline: boolean
 }
 ```
 
@@ -466,7 +466,7 @@ interface MarkViewContext {
 ```ts
 interface PluginViewFactoryOptions {
   // Component
-  component: SolidComponent
+  component: ValidComponent
 
   // The DOM element to use as the root node of the plugin view.
   // The `viewDOM` here means `EditorState.view.dom`.
@@ -479,16 +479,16 @@ interface PluginViewFactoryOptions {
 }
 ```
 
-#### usePluginViewContext: () => PluginViewContext
+#### usePluginViewContext: () => Accessor<PluginViewContextProps>
 
 ```ts
-interface PluginViewContext {
+interface PluginViewContextProps {
   // The prosemirror editor view.
-  view: ShallowRef<EditorView>
+  view: EditorView
 
   // The previously prosemirror editor state.
   // Will be `undefined` when the plugin view is created.
-  prevState: ShallowRef<EditorState | undefined>
+  prevState?: EditorState
 }
 ```
 
@@ -509,17 +509,17 @@ type WidgetDecorationFactory = (pos: number, spec?: WidgetDecorationSpec) => Dec
 
 interface WidgetViewFactoryOptions {
   // Component
-  component: SolidComponent
+  component: ValidComponent
 
   // The DOM element to use as the root node of the widget view.
   as: string | HTMLElement
 }
 ```
 
-#### useWidgetViewContext: () => WidgetViewContext
+#### useWidgetViewContext: () => Accessor<WidgetViewContextProps>
 
 ```ts
-interface WidgetViewContext {
+interface WidgetViewContextProps {
   // The prosemirror editor view.
   view: EditorView
 

@@ -1,10 +1,9 @@
 import { CoreNodeView, type CoreNodeViewSpec } from '@prosemirror-adapter/core'
-import type { JSX, Setter } from 'solid-js'
-import { createSignal } from 'solid-js'
-import { Dynamic, Portal } from 'solid-js/web'
+import type { JSX } from '@solidjs/web'
+import { createSignal, type Setter } from 'solid-js'
 
 import type { SolidRenderer } from '../SolidRenderer'
-import { hidePortalDiv } from '../utils/hidePortalDiv'
+import { renderPortal } from '../utils/renderPortal'
 
 import type { NodeViewContext, NodeViewContextProps } from './nodeViewContext'
 import { nodeViewContext } from './nodeViewContext'
@@ -23,16 +22,19 @@ export abstract class AbstractSolidNodeView<ComponentType>
 
   constructor(spec: CoreNodeViewSpec<ComponentType>) {
     super(spec)
-    const [context, setContext] = createSignal<NodeViewContextProps>({
-      contentRef: this.contentRef,
-      view: this.view,
-      getPos: this.getPos,
-      setAttrs: this.setAttrs,
-      node: this.node,
-      selected: this.selected,
-      decorations: this.decorations,
-      innerDecorations: this.innerDecorations,
-    })
+    const [context, setContext] = createSignal<NodeViewContextProps>(
+      {
+        contentRef: this.contentRef,
+        view: this.view,
+        getPos: this.getPos,
+        setAttrs: this.setAttrs,
+        node: this.node,
+        selected: this.selected,
+        decorations: this.decorations,
+        innerDecorations: this.innerDecorations,
+      },
+      { ownedWrite: true },
+    )
 
     this.context = context
     this.setContext = setContext
@@ -56,14 +58,6 @@ export class SolidNodeView
   implements SolidRenderer<NodeViewContext>
 {
   render = () => {
-    const UserComponent = this.component
-
-    return (
-      <Portal mount={this.dom} ref={(el) => hidePortalDiv(el)}>
-        <nodeViewContext.Provider value={this.context}>
-          <Dynamic component={UserComponent} />
-        </nodeViewContext.Provider>
-      </Portal>
-    )
+    return renderPortal(this.dom, nodeViewContext, this.context, this.component)
   }
 }

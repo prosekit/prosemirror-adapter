@@ -1,4 +1,4 @@
-import { type Component, For, type ParentProps } from 'solid-js'
+import { createComponent, type ParentComponent } from 'solid-js'
 
 import { createMarkViewContext } from './markView'
 import { useSolidMarkViewCreator } from './markView/useSolidMarkViewCreator'
@@ -10,7 +10,7 @@ import { useSolidRenderer } from './SolidRenderer'
 import { createWidgetViewContext } from './widgetView'
 import { useSolidWidgetViewCreator } from './widgetView/useSolidWidgetViewCreator'
 
-export const ProsemirrorAdapterProvider: Component<ParentProps> = (props) => {
+export const ProsemirrorAdapterProvider: ParentComponent = (props) => {
   const { renderSolidRenderer, removeSolidRenderer, render } = useSolidRenderer()
 
   const createSolidNodeView = useSolidNodeViewCreator(renderSolidRenderer, removeSolidRenderer)
@@ -21,16 +21,25 @@ export const ProsemirrorAdapterProvider: Component<ParentProps> = (props) => {
 
   const createSolidPluginView = useSolidPluginViewCreator(renderSolidRenderer, removeSolidRenderer)
 
-  return (
-    <createNodeViewContext.Provider value={createSolidNodeView}>
-      <createMarkViewContext.Provider value={createSolidMarkView}>
-        <createWidgetViewContext.Provider value={createSolidWidgetView}>
-          <createPluginViewContext.Provider value={createSolidPluginView}>
-            {props.children}
-            <For each={render()}>{(node) => node}</For>
-          </createPluginViewContext.Provider>
-        </createWidgetViewContext.Provider>
-      </createMarkViewContext.Provider>
-    </createNodeViewContext.Provider>
-  )
+  return createComponent(createNodeViewContext, {
+    value: createSolidNodeView,
+    get children() {
+      return createComponent(createMarkViewContext, {
+        value: createSolidMarkView,
+        get children() {
+          return createComponent(createWidgetViewContext, {
+            value: createSolidWidgetView,
+            get children() {
+              return createComponent(createPluginViewContext, {
+                value: createSolidPluginView,
+                get children() {
+                  return [props.children, render()]
+                },
+              })
+            },
+          })
+        },
+      })
+    },
+  })
 }

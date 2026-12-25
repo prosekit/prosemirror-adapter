@@ -1,10 +1,9 @@
 import { CoreMarkView, type CoreMarkViewSpec } from '@prosemirror-adapter/core'
-import type { JSX, Setter } from 'solid-js'
-import { createSignal } from 'solid-js'
-import { Dynamic, Portal } from 'solid-js/web'
+import type { JSX } from '@solidjs/web'
+import { createSignal, type Setter } from 'solid-js'
 
 import type { SolidRenderer } from '../SolidRenderer'
-import { hidePortalDiv } from '../utils/hidePortalDiv'
+import { renderPortal } from '../utils/renderPortal'
 
 import type { MarkViewContext, MarkViewContextProps } from './markViewContext'
 import { markViewContext } from './markViewContext'
@@ -23,11 +22,14 @@ export abstract class AbstractSolidMarkView<ComponentType>
 
   constructor(spec: CoreMarkViewSpec<ComponentType>) {
     super(spec)
-    const [context, setContext] = createSignal<MarkViewContextProps>({
-      contentRef: this.contentRef,
-      view: this.view,
-      mark: this.mark,
-    })
+    const [context, setContext] = createSignal<MarkViewContextProps>(
+      {
+        contentRef: this.contentRef,
+        view: this.view,
+        mark: this.mark,
+      },
+      { ownedWrite: true },
+    )
 
     this.context = context
     this.setContext = setContext
@@ -48,14 +50,6 @@ export class SolidMarkView
   implements SolidRenderer<MarkViewContext>
 {
   render = () => {
-    const UserComponent = this.component
-
-    return (
-      <Portal mount={this.dom} ref={(el) => hidePortalDiv(el)}>
-        <markViewContext.Provider value={this.context}>
-          <Dynamic component={UserComponent} />
-        </markViewContext.Provider>
-      </Portal>
-    )
+    return renderPortal(this.dom, markViewContext, this.context, this.component)
   }
 }

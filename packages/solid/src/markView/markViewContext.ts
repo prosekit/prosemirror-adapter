@@ -15,13 +15,7 @@ export interface MarkViewContextProps {
 
 export type MarkViewContext = Accessor<MarkViewContextProps>
 
-export const markViewContext = createContext<MarkViewContext>(() => ({
-  contentRef: () => {
-    // nothing to do
-  },
-  view: null as never,
-  mark: null as never,
-}))
+export const markViewContext = createContext<MarkViewContext>()
 
 export const useMarkViewContext = () => useContext(markViewContext)
 

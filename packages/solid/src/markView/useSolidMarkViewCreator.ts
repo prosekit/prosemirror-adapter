@@ -30,7 +30,7 @@ export function buildSolidMarkViewCreator<ComponentType>(
         options: patchedUserOptions,
       }
       const markView = new SolidMarkViewClass(spec)
-      renderSolidRenderer(markView, false)
+      renderSolidRenderer(markView)
       return markView
     }
   }

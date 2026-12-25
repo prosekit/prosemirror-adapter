@@ -12,10 +12,7 @@ export interface WidgetViewContextProps {
 
 export type WidgetViewContext = Accessor<WidgetViewContextProps>
 
-export const widgetViewContext = createContext<WidgetViewContext>(() => ({
-  view: null as never,
-  getPos: () => undefined,
-}))
+export const widgetViewContext = createContext<WidgetViewContext>()
 
 export const useWidgetViewContext = () => useContext(widgetViewContext)
 

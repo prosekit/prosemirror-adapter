@@ -1,4 +1,4 @@
-import { createContext, useContext, onMount, onCleanup, createSignal } from 'solid-js'
+import { createContext, createSignal, onSettled, useContext } from 'solid-js'
 import type { Accessor, ParentComponent } from 'solid-js'
 
 import { getNow } from '../../shared/utils'
@@ -8,23 +8,16 @@ const ExtraContext = createContext<Accessor<string>>()
 export const ExtraContextProvider: ParentComponent = (props) => {
   const [now, setNow] = createSignal('')
 
-  onMount(() => {
+  onSettled(() => {
     const id = setInterval(() => {
       setNow(getNow())
     }, 1000)
-
-    onCleanup(() => {
-      clearInterval(id)
-    })
+    return () => clearInterval(id)
   })
 
-  return <ExtraContext.Provider value={now}>{props.children}</ExtraContext.Provider>
+  return <ExtraContext value={now}>{props.children}</ExtraContext>
 }
 
 export function useExtraContext(): Accessor<string> {
-  const context = useContext(ExtraContext)
-  if (!context) {
-    throw new Error('useExtraContext must be used within ExtraContextProvider')
-  }
-  return context
+  return useContext(ExtraContext)
 }
