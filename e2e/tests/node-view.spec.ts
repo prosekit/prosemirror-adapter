@@ -42,6 +42,21 @@ testAll(() => {
   })
 })
 
+testAll(() => {
+  test('keeps the cursor when a node view changes its element', async ({ page }) => {
+    const h3 = page.locator('.editor [data-node-view-root="true"] h3')
+    const h4 = page.locator('.editor [data-node-view-root="true"] h4')
+
+    await h3.click()
+    await page.keyboard.press('End')
+    await page.keyboard.press('ControlOrMeta+[')
+    await expect(h4).toBeVisible()
+
+    await page.keyboard.type('!')
+    await expect(h4).toContainText('Hello ProseMirror!')
+  })
+})
+
 testAll(({ framework }) => {
   test('code block node view preserves the first character typed over a full selection', async ({
     page,

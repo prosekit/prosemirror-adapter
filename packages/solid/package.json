@@ -21,7 +21,7 @@
     "src"
   ],
   "scripts": {
-    "build": "tsdown --platform browser && vite build"
+    "build": "tsdown --platform browser"
   },
   "dependencies": {
     "@prosemirror-adapter/core": "workspace:*",
@@ -30,18 +30,21 @@
     "prosemirror-view": "^1.44.0"
   },
   "peerDependencies": {
-    "solid-js": "^1.8.22"
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
   },
   "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    },
     "solid-js": {
       "optional": true
     }
   },
   "devDependencies": {
-    "solid-js": "^1.9.18",
-    "tsdown": "^0.23.4",
-    "vite": "^8.3.8",
-    "vite-plugin-solid": "^2.11.17"
+    "@solidjs/web": "^2.0.6",
+    "solid-js": "^2.0.6",
+    "tsdown": "^0.23.4"
   },
   "publishConfig": {
     "types": "./dist/index.d.ts",

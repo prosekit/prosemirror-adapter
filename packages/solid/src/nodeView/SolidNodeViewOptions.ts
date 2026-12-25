@@ -1,5 +1,5 @@
 import type { CoreNodeViewSpec, CoreNodeViewUserOptions } from '@prosemirror-adapter/core'
-import type { ValidComponent } from 'solid-js'
+import type { ValidComponent } from '@solidjs/web'
 
 export type SolidNodeViewComponent = ValidComponent
 

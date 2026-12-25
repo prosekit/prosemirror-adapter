@@ -13,8 +13,10 @@ You can view the example in [prosemirror-adapter/examples/solid](../../examples/
 ### Install the package
 
 ```bash
-npm install @prosemirror-adapter/solid
+npm install @prosemirror-adapter/solid solid-js @solidjs/web
 ```
+
+This package requires Solid 2. For Solid 1, install `@prosemirror-adapter/solid@0.5`.
 
 ### Wrap your component with provider
 
@@ -47,8 +49,14 @@ In this section we will implement a node view for paragraph node.
 import { useNodeViewContext } from '@prosemirror-adapter/solid'
 
 function Paragraph() {
-  const { contentRef, selected } = useNodeViewContext()
-  return <div style={{ outline: selected ? 'blue solid 1px' : 'none' }} role="presentation" ref={contentRef} />
+  const context = useNodeViewContext()
+  return (
+    <div
+      style={{ outline: context().selected ? 'blue solid 1px' : 'none' }}
+      role="presentation"
+      ref={context().contentRef}
+    />
+  )
 }
 ```
 
@@ -78,7 +86,7 @@ export const YourAwesomeEditor: Component = () => {
     )
   }
 
-  return <div className="editor" ref={editorRef} />
+  return <div class="editor" ref={editorRef} />
 }
 ```
 
@@ -100,7 +108,7 @@ In this section we will implement a mark view for links that changes color perio
 
 ```tsx
 import { useMarkViewContext } from '@prosemirror-adapter/solid'
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js'
+import { createMemo, createSignal, onSettled } from 'solid-js'
 
 const colors = [
   '#f06292',
@@ -131,11 +139,11 @@ export function Link() {
   const href = createMemo(() => context().mark.attrs.href as string)
   const title = createMemo(() => context().mark.attrs.title as string | null)
 
-  createEffect(() => {
+  onSettled(() => {
     const interval = setInterval(() => {
       setColor(pickRandomColor())
     }, 1000)
-    return onCleanup(() => clearInterval(interval))
+    return () => clearInterval(interval)
   })
 
   return (
@@ -160,7 +168,7 @@ export function Editor() {
   const markViewFactory = useMarkViewFactory()
 
   const editorRef = (element: HTMLElement) => {
-    if (!element || element.firstChild) return
+    if (element.firstChild) return
 
     const editorView = new EditorView(element, {
       state: EditorState.create({
@@ -230,7 +238,7 @@ export const YourAwesomeEditor: Component = () => {
   const pluginViewFactory = usePluginViewFactory()
 
   const editorRef = (element: HTMLDivElement) => {
-    if (!element || element.firstChild) return
+    if (element.firstChild) return
 
     const editorView = new EditorView(element, {
       state: EditorState.create({
@@ -246,7 +254,7 @@ export const YourAwesomeEditor: Component = () => {
     })
   }
 
-  return <div className="editor" ref={editorRef} />
+  return <div class="editor" ref={editorRef} />
 }
 ```
 
@@ -291,43 +299,40 @@ import { Hashes } from './Hashes'
 export const YourAwesomeEditor: Component = () => {
   const widgetViewFactory = useWidgetViewFactory()
 
-  const editorRef = useCallback(
-    (element: HTMLDivElement) => {
-      if (!element || element.firstChild) return
+  const editorRef = (element: HTMLDivElement) => {
+    if (element.firstChild) return
 
-      const getHashWidget = widgetViewFactory({
-        as: 'i',
-        component: Hashes,
-      })
+    const getHashWidget = widgetViewFactory({
+      as: 'i',
+      component: Hashes,
+    })
 
-      const editorView = new EditorView(element, {
-        state: EditorState.create({
-          schema: YourProsemirrorSchema,
-          plugins: [
-            new Plugin({
-              props: {
-                decorations(state) {
-                  const { $from } = state.selection
-                  const node = $from.node()
-                  if (node.type.name !== 'heading') return DecorationSet.empty
+    const editorView = new EditorView(element, {
+      state: EditorState.create({
+        schema: YourProsemirrorSchema,
+        plugins: [
+          new Plugin({
+            props: {
+              decorations(state) {
+                const { $from } = state.selection
+                const node = $from.node()
+                if (node.type.name !== 'heading') return DecorationSet.empty
 
-                  const widget = getHashWidget($from.before() + 1, {
-                    side: -1,
-                    level: node.attrs.level,
-                  })
+                const widget = getHashWidget($from.before() + 1, {
+                  side: -1,
+                  level: node.attrs.level,
+                })
 
-                  return DecorationSet.create(state.doc, [widget])
-                },
+                return DecorationSet.create(state.doc, [widget])
               },
-            }),
-          ],
-        }),
-      })
-    },
-    [widgetViewFactory],
-  )
+            },
+          }),
+        ],
+      }),
+    })
+  }
 
-  return <div className="editor" ref={editorRef} />
+  return <div class="editor" ref={editorRef} />
 }
 ```
 

@@ -1,5 +1,5 @@
 import { useMarkViewContext } from '@prosemirror-adapter/solid'
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js'
+import { createMemo, createSignal, onSettled } from 'solid-js'
 
 const colors = [
   '#f06292',
@@ -29,11 +29,11 @@ export function Link() {
   const context = useMarkViewContext()
   const href = createMemo(() => context().mark.attrs.href as string)
   const title = createMemo(() => context().mark.attrs.title as string | null)
-  createEffect(() => {
+  onSettled(() => {
     const interval = setInterval(() => {
       setColor(pickRandomColor())
     }, 1000)
-    return onCleanup(() => clearInterval(interval))
+    return () => clearInterval(interval)
   })
 
   return (

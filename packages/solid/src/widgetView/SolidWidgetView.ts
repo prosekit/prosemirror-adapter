@@ -1,11 +1,10 @@
 import type { CoreWidgetViewSpec } from '@prosemirror-adapter/core'
 import { CoreWidgetView } from '@prosemirror-adapter/core'
-import type { JSX, Setter } from 'solid-js'
-import { createSignal } from 'solid-js'
-import { Dynamic, Portal } from 'solid-js/web'
+import type { JSX } from '@solidjs/web'
+import { createSignal, type Setter } from 'solid-js'
 
 import type { SolidRenderer } from '../SolidRenderer'
-import { hidePortalDiv } from '../utils/hidePortalDiv'
+import { renderPortal } from '../utils/renderPortal'
 
 import type { SolidWidgetViewComponent } from './SolidWidgetViewOptions'
 import type { WidgetViewContext, WidgetViewContextProps } from './widgetViewContext'
@@ -21,11 +20,14 @@ export class SolidWidgetView
 
   constructor(spec: CoreWidgetViewSpec<SolidWidgetViewComponent>) {
     super(spec)
-    const [context, setContext] = createSignal<WidgetViewContextProps>({
-      view: this.view!,
-      getPos: this.getPos!,
-      spec: this.spec,
-    })
+    const [context, setContext] = createSignal<WidgetViewContextProps>(
+      {
+        view: this.view!,
+        getPos: this.getPos!,
+        spec: this.spec,
+      },
+      { ownedWrite: true },
+    )
     this.context = context
     this.setContext = setContext
   }
@@ -39,14 +41,6 @@ export class SolidWidgetView
   }
 
   render = (): JSX.Element => {
-    const UserComponent = this.component
-
-    return (
-      <Portal mount={this.dom} ref={(el) => hidePortalDiv(el)}>
-        <widgetViewContext.Provider value={this.context}>
-          <Dynamic component={UserComponent} />
-        </widgetViewContext.Provider>
-      </Portal>
-    )
+    return renderPortal(this.dom, widgetViewContext, this.context, this.component)
   }
 }
