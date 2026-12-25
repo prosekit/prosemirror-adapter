@@ -57,7 +57,7 @@ export class SolidNodeView
   extends AbstractSolidNodeView<SolidNodeViewComponent>
   implements SolidRenderer<NodeViewContext>
 {
-  render = (): JSX.Element => {
+  render = () => {
     return renderPortal(this.dom, nodeViewContext, this.context, this.component)
   }
 }

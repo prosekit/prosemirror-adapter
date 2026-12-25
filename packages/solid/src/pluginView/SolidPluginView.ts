@@ -1,6 +1,5 @@
 import type { CorePluginViewSpec } from '@prosemirror-adapter/core'
 import { CorePluginView } from '@prosemirror-adapter/core'
-import type { JSX } from '@solidjs/web'
 import { createSignal, type Setter } from 'solid-js'
 
 import type { SolidRenderer } from '../SolidRenderer'
@@ -38,7 +37,7 @@ export class SolidPluginView
     }))
   }
 
-  render = (): JSX.Element => {
+  render = () => {
     return renderPortal(this.root, pluginViewContext, this.context, this.component)
   }
 }

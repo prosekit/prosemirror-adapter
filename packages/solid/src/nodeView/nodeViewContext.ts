@@ -22,20 +22,7 @@ export interface NodeViewContextProps {
 
 export type NodeViewContext = Accessor<NodeViewContextProps>
 
-export const nodeViewContext = createContext<NodeViewContext>(() => ({
-  contentRef: () => {
-    // nothing to do
-  },
-  view: null as never,
-  getPos: () => 0,
-  setAttrs: () => {
-    // nothing to do
-  },
-  node: null as never,
-  selected: false,
-  decorations: [],
-  innerDecorations: null as never,
-}))
+export const nodeViewContext = createContext<NodeViewContext>()
 
 export const useNodeViewContext = () => useContext(nodeViewContext)
 

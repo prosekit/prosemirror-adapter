@@ -1,6 +1,5 @@
 import type { CoreWidgetViewSpec } from '@prosemirror-adapter/core'
 import { CoreWidgetView } from '@prosemirror-adapter/core'
-import type { JSX } from '@solidjs/web'
 import { createSignal, type Setter } from 'solid-js'
 
 import type { SolidRenderer } from '../SolidRenderer'
@@ -40,7 +39,7 @@ export class SolidWidgetView
     }))
   }
 
-  render = (): JSX.Element => {
+  render = () => {
     return renderPortal(this.dom, widgetViewContext, this.context, this.component)
   }
 }

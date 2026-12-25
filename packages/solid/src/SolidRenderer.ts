@@ -46,7 +46,7 @@ export function useSolidRenderer(): SolidRendererResult {
     setRenderers((prev) => prev.filter((item) => item !== renderer))
   }
 
-  const render = (): JSX.Element => {
+  const render = () => {
     return createComponent<RendererListProps>(For, {
       get each() {
         return renderers()

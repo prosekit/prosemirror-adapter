@@ -14,9 +14,7 @@ export interface PluginViewContextProps {
 
 export type PluginViewContext = Accessor<PluginViewContextProps>
 
-export const pluginViewContext = createContext<PluginViewContext>(() => ({
-  view: null as never,
-}))
+export const pluginViewContext = createContext<PluginViewContext>()
 
 export const usePluginViewContext = () => useContext(pluginViewContext)
 

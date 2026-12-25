@@ -49,7 +49,7 @@ export class SolidMarkView
   extends AbstractSolidMarkView<SolidMarkViewComponent>
   implements SolidRenderer<MarkViewContext>
 {
-  render = (): JSX.Element => {
+  render = () => {
     return renderPortal(this.dom, markViewContext, this.context, this.component)
   }
 }

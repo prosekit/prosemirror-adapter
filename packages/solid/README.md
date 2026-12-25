@@ -230,7 +230,7 @@ import { usePluginViewFactory } from '@prosemirror-adapter/solid'
 import type { Component } from 'solid-js'
 import { Plugin } from 'prosemirror-state'
 
-import { Paragraph } from './Paragraph'
+import { Size } from './Size'
 
 export const YourAwesomeEditor: Component = () => {
   const pluginViewFactory = usePluginViewFactory()
@@ -376,10 +376,10 @@ interface NodeViewFactoryOptions {
 }
 ```
 
-#### useNodeViewContext: () => NodeViewContext
+#### useNodeViewContext: () => Accessor<NodeViewContextProps>
 
 ```ts
-interface NodeViewContext {
+interface NodeViewContextProps {
   // The DOM element that contains the content of the node.
   contentRef: NodeViewContentRef
 
@@ -423,7 +423,7 @@ type MarkViewDOMSpec = string | HTMLElement | ((mark: Mark) => HTMLElement)
 
 interface MarkViewFactoryOptions {
   // Component
-  component: Component<any>
+  component: ValidComponent
 
   // The DOM element to use as the root node of the mark view
   as?: MarkViewDOMSpec
@@ -436,12 +436,12 @@ interface MarkViewFactoryOptions {
 }
 ```
 
-#### useMarkViewContext: () => MarkViewContext
+#### useMarkViewContext: () => Accessor<MarkViewContextProps>
 
 ```ts
-interface MarkViewContext {
+interface MarkViewContextProps {
   // The DOM element that contains the content of the mark
-  contentRef: (element: HTMLElement) => void
+  contentRef: (element: HTMLElement | null) => void
 
   // The prosemirror editor view
   view: EditorView
@@ -479,16 +479,16 @@ interface PluginViewFactoryOptions {
 }
 ```
 
-#### usePluginViewContext: () => PluginViewContext
+#### usePluginViewContext: () => Accessor<PluginViewContextProps>
 
 ```ts
-interface PluginViewContext {
+interface PluginViewContextProps {
   // The prosemirror editor view.
   view: EditorView
 
   // The previously prosemirror editor state.
   // Will be `undefined` when the plugin view is created.
-  prevState: EditorState | undefined
+  prevState?: EditorState
 }
 ```
 
@@ -516,10 +516,10 @@ interface WidgetViewFactoryOptions {
 }
 ```
 
-#### useWidgetViewContext: () => WidgetViewContext
+#### useWidgetViewContext: () => Accessor<WidgetViewContextProps>
 
 ```ts
-interface WidgetViewContext {
+interface WidgetViewContextProps {
   // The prosemirror editor view.
   view: EditorView
 
