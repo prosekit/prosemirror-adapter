@@ -536,6 +536,14 @@ interface WidgetViewContext {
 
 </details>
 
+## Rendering timing
+
+A view component renders synchronously when ProseMirror creates or updates the view outside of Solid, for example in a DOM event handler, a timer, or a promise callback. ProseMirror sets the DOM selection right after it updates a node view, so the component's DOM must be ready at that time.
+
+Inside a Solid owned scope, for example a component body, a `ref` callback, `onSettled`, or `createTrackedEffect`, the component renders when Solid completes the current update.
+
+Do not update the editor in the apply function of `createEffect` or in an `action`. Solid cannot render synchronously there: in development it prints `FLUSH_IN_EFFECT_CALLBACK`, or throws `FLUSH_IN_ACTION`. Use `createTrackedEffect` or `onSettled` instead.
+
 ## Contributing
 
 Follow our [contribution guide](../../CONTRIBUTING.md) to learn how to contribute to prosemirror-adapter.
