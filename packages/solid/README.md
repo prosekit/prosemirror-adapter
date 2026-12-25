@@ -16,8 +16,6 @@ You can view the example in [prosemirror-adapter/examples/solid](../../examples/
 npm install @prosemirror-adapter/solid solid-js @solidjs/web
 ```
 
-This package requires Solid 2. For Solid 1, install `@prosemirror-adapter/solid@0.5`.
-
 ### Wrap your component with provider
 
 ```tsx
