@@ -13,7 +13,7 @@ You can view the example in [prosemirror-adapter/examples/solid](../../examples/
 ### Install the package
 
 ```bash
-npm install @prosemirror-adapter/solid solid-js @solidjs/web
+npm install @prosemirror-adapter/solid
 ```
 
 ### Wrap your component with provider
@@ -355,7 +355,7 @@ type DOMSpec = string | HTMLElement | ((node: Node) => HTMLElement)
 
 interface NodeViewFactoryOptions {
   // Component
-  component: SolidComponent
+  component: ValidComponent
 
   // The DOM element to use as the root node of the node view.
   as?: DOMSpec
@@ -393,16 +393,16 @@ interface NodeViewContext {
   setAttrs: (attrs: Attrs) => void
 
   // The prosemirror node for current node.
-  node: ShallowRef<Node>
+  node: Node
 
   // The prosemirror decorations for current node.
-  decorations: ShallowRef<readonly Decoration[]>
+  decorations: readonly Decoration[]
 
   // The prosemirror inner decorations for current node.
-  innerDecorations: ShallowRef<DecorationSource>
+  innerDecorations: DecorationSource
 
   // Whether the node is selected.
-  selected: ShallowRef<boolean>
+  selected: boolean
 }
 ```
 
@@ -448,9 +448,6 @@ interface MarkViewContext {
 
   // The prosemirror mark for current mark view
   mark: Mark
-
-  // Whether the mark is inline
-  inline: boolean
 }
 ```
 
@@ -469,7 +466,7 @@ interface MarkViewContext {
 ```ts
 interface PluginViewFactoryOptions {
   // Component
-  component: SolidComponent
+  component: ValidComponent
 
   // The DOM element to use as the root node of the plugin view.
   // The `viewDOM` here means `EditorState.view.dom`.
@@ -487,11 +484,11 @@ interface PluginViewFactoryOptions {
 ```ts
 interface PluginViewContext {
   // The prosemirror editor view.
-  view: ShallowRef<EditorView>
+  view: EditorView
 
   // The previously prosemirror editor state.
   // Will be `undefined` when the plugin view is created.
-  prevState: ShallowRef<EditorState | undefined>
+  prevState: EditorState | undefined
 }
 ```
 
@@ -512,7 +509,7 @@ type WidgetDecorationFactory = (pos: number, spec?: WidgetDecorationSpec) => Dec
 
 interface WidgetViewFactoryOptions {
   // Component
-  component: SolidComponent
+  component: ValidComponent
 
   // The DOM element to use as the root node of the widget view.
   as: string | HTMLElement
@@ -535,14 +532,6 @@ interface WidgetViewContext {
 ```
 
 </details>
-
-## Rendering timing
-
-A view component renders synchronously when ProseMirror creates or updates the view outside of Solid, for example in a DOM event handler, a timer, or a promise callback. ProseMirror sets the DOM selection right after it updates a node view, so the component's DOM must be ready at that time.
-
-Inside a Solid owned scope, for example a component body, a `ref` callback, `onSettled`, or `createTrackedEffect`, the component renders when Solid completes the current update.
-
-Do not update the editor in the apply function of `createEffect` or in an `action`. Solid cannot render synchronously there: in development it prints `FLUSH_IN_EFFECT_CALLBACK`, or throws `FLUSH_IN_ACTION`. Use `createTrackedEffect` or `onSettled` instead.
 
 ## Contributing
 
